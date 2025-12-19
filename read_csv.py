@@ -1,6 +1,12 @@
 import csv
+from datetime import datetime
 
-with open("SchedulingToDos.csv", mode="r", newline='', encoding="utf-8") as file:
-    reader = csv.reader(file)
-    for row in reader:
-        print(row)
+def read_sort_csv():
+    with open("SchedulingToDos.csv", mode="r", newline='', encoding="utf-8") as file:
+        reader = list(csv.reader(file))
+        header=  reader.pop(0)
+        rows = sorted(
+            reader,
+            key=lambda x: datetime.strptime(x[8].strip(), "%d %b %H:%M")
+        )    
+        
