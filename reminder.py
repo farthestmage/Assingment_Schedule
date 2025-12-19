@@ -19,7 +19,7 @@ async def reminder_workflow(
         print("❌ Expired (>24h)")
         return "EXPIRED"
 
-    if check_status(email):
+    if check_status(email)[0]:
         print("✅ Meeting scheduled, stopping reminders")
         return "COMPLETED"
 

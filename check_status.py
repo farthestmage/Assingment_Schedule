@@ -26,11 +26,12 @@ def check_status(emailz:str = None):
     events = events_resp.json()["collection"]
 
     emails = []
+    eventx = []
 
     # For each event, fetch invitees
     for event in events:
         event_uuid = event["uri"].split("/")[-1]
-
+      
         invitees_resp = requests.get(
             f"{BASE_URL}/scheduled_events/{event_uuid}/invitees",
             headers=headers
@@ -40,9 +41,17 @@ def check_status(emailz:str = None):
 
         for invitee in invitees:
             emails.append(invitee["email"])
+            eventx.append({
+        "uuid": event["uri"].split("/")[-1],
+        "name": invitee["name"],
+        "email": invitee["email"],
+        "start_time": event["start_time"],
+        "end_time": event["end_time"]
+
+    })
 
     #  Deduplicate
     unique_emails = list(set(emails))
     if emailz in unique_emails:
-        return True
-    return False
+        return True,eventx
+    return False,eventx
