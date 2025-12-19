@@ -9,4 +9,4 @@ def read_sort_csv():
             reader,
             key=lambda x: datetime.strptime(x[8].strip(), "%d %b %H:%M")
         )    
-        
+    return header, rows
