@@ -9,41 +9,40 @@ headers = {
     "Authorization": f"Bearer {API_TOKEN}",
     "Content-Type": "application/json"
 }
-
-# 1️⃣ Get current user
-user_resp = requests.get(
-    f"{BASE_URL}/users/me",
-    headers=headers
-)
-user_uri = user_resp.json()["resource"]["uri"]
-
-# 2️⃣ Get scheduled events
-events_resp = requests.get(
-    f"{BASE_URL}/scheduled_events",
-    headers=headers,
-    params={"user": user_uri}
-)
-events = events_resp.json()["collection"]
-
-emails = []
-
-# 3️⃣ For each event, fetch invitees
-for event in events:
-    event_uuid = event["uri"].split("/")[-1]
-
-    invitees_resp = requests.get(
-        f"{BASE_URL}/scheduled_events/{event_uuid}/invitees",
+def check_status(emailz:str = None):
+    #  Get current user
+    user_resp = requests.get(
+        f"{BASE_URL}/users/me",
         headers=headers
     )
+    user_uri = user_resp.json()["resource"]["uri"]
 
-    invitees = invitees_resp.json()["collection"]
+    #  Get scheduled events
+    events_resp = requests.get(
+        f"{BASE_URL}/scheduled_events",
+        headers=headers,
+        params={"user": user_uri}
+    )
+    events = events_resp.json()["collection"]
 
-    for invitee in invitees:
-        emails.append(invitee["email"])
+    emails = []
 
-# 4️⃣ Deduplicate
-unique_emails = list(set(emails))
+    # For each event, fetch invitees
+    for event in events:
+        event_uuid = event["uri"].split("/")[-1]
 
-print("Invitee Emails:")
-for email in unique_emails:
-    print(email)
+        invitees_resp = requests.get(
+            f"{BASE_URL}/scheduled_events/{event_uuid}/invitees",
+            headers=headers
+        )
+
+        invitees = invitees_resp.json()["collection"]
+
+        for invitee in invitees:
+            emails.append(invitee["email"])
+
+    #  Deduplicate
+    unique_emails = list(set(emails))
+    if emailz in unique_emails:
+        return True
+    return False
